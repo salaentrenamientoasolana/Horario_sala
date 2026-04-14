@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#e9b872"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-title" content="Clases Solana"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <title>Centro A. Solana</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:#0f1117;font-family:Georgia,serif}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    ::-webkit-scrollbar{width:4px;height:4px}
+    ::-webkit-scrollbar-track{background:rgba(255,255,255,0.05)}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:2px}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<!-- React + Babel -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+// ── CONFIGURACIÓN FIREBASE ──────────────────────────────────────────────────
+// Pega aquí tu configuración de Firebase
+const firebaseConfig = {
+  apiKey:            "TU_API_KEY",
+  authDomain:        "TU_PROJECT.firebaseapp.com",
+  databaseURL:       "https://TU_PROJECT-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:         "TU_PROJECT",
+  storageBucket:     "TU_PROJECT.appspot.com",
+  messagingSenderId: "TU_SENDER_ID",
+  appId:             "TU_APP_ID",
+};
+// ── CONTRASEÑA ADMINISTRADOR ──────────────────────────────────────────────
+const ADMIN_PASSWORD = "admin2025";
+// ─────────────────────────────────────────────────────────────────────────
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ── Horario Centro A. Solana ──────────────────────────────────────────────
+const INITIAL_SCHEDULE = {
+  "Lunes__09:30": ["BELINDA","DORI SANCHEZ","ENCARNA GUILLÉN","JULIANA ZONARO","Mª DOLORES GARCIA","MAITE CLARES","MANUELA","MARITRINI RODRIGUEZ","NOELIA CASCALES","PEDRO GUILLÉN","SALUD FERNANDEZ","SILVIA DE LA TORRE","VISI"],
+  "Lunes__10:30": ["DIONI","ELENA VILLA","EMILIA MONDEJAR","ENCARNA ASIS","ENCARNI ASENSIO","JUAN AGUILAR","JUAN ANTONIO GARCIA","MªANGELES","MACANDA","MAITE ROJO","MARIA SECRETARIA","MARIBEL","PACO","PAQUITA","RAMON","RUT"],
+  "Lunes__17:00": ["ARANCHA FERNANDEZ","ARANZA GALLEGO","ASUN","CARMEN Mª SANTOPOLO","ELENA PEREZ","EVA MARTINEZ","ISA AYALA","LOLI IZQUIERDO","Mª JOSÉ SANCHEZ","MªANGELES ATENZA","MARTA PEREZ","NOELIA CARPES","PACO CHIPI","PEPE LOPEZ","SANTI PDT","VICTORIA NAVARRO"],
+  "Lunes__18:00": ["ANGELES GARCÍA","DORI SANCHEZ","ENCARNA GUILLÉN","ENCARNI TORRANO","FINA GUILLÉN","IGNACIO LOPEZ","LETICIA CANO","MAITE CLARES","MANDI LAHOZ","MORIN MARTÍ","NOELIA GARCIA","OSCAR PALAZON","PATRICIA JARA","ROSA MONTERO","TAMARA RUIZ"],
+  "Lunes__19:00": ["AINARA VELEZ","ALVARO MARÍN","ANABEL CÁRCELES","CONSUELO RUIZ","GERARDO MARTINEZ","JESSICA SANCHEZ","JUAN ANTONIO GARCIA","LAURA GARCÍA","MARIA TORRANO","PEDRO A. MARTINEZ","ROSI CAMPILLO","SILVIA DE LA TORRE","TIFANI"],
+  "Lunes__20:00": ["COPE","GINÉS RABADAN","HUGO DOLERA","JESUS MARTINEZ","LOURDES PEREZ","MARIMAR CONTRERAS","MARIMAR NAVARRO","MARTIN GARCIA","PAQUI GONZALEZ","REBECA GARCIA","ROCIO SOLANA","RONAN COAT","RUBEN LARROSA","VICTORIA COPE"],
+  "Lunes__21:00": ["ANTÍA HERMIDA","ANTONIO PEREZ","CRISTINA MARCOS","EDURNE","ISMAEL HERMIDA","MIRIAM MONTOYA","PAY","SANTI HURTADO","UXIA HERMIDA"],
+  "Martes__09:30": ["ABENZA","BEGO DIAZ","DORI SANCHEZ","ELENA NAVARRO","ENCARNA GUILLÉN","JOSE ANTONIO HERNANDEZ","JULIANA ZONARO","LUIS MAZZA","MARIO YELO","MARITRINI RODRIGUEZ","MORIN MARTÍ","NACHO","SILVIA DE LA TORRE","VISI"],
+  "Martes__10:30": ["ANTONIA ASENSIO","CARMEN ASENSIO","CARMEN CUÑI","CARMEN GOMEZ","CONCHI","DIONI","ENCARNA ASIS","ENCARNA GUILLÉN","ENCARNI ASENSIO","JOSE ASENSIO","LOLI","MARI LOPEZ FRANCO","MARIA GARCIA","PILAR IBAÑEZ","ROSALIA","RUT"],
+  "Martes__17:00": ["BEA DIAZ","BEGO DIAZ","CARMEN Mª SANTOPOLO","ELENA VILLA","ISA AYALA","JOSÉ ANTONIO HERNÁNDEZ","LOLES","LOLI IZQUIERDO","Mª ANGELES ATENZA","MARIMAR CONTRERAS","MARIO YELO","MARTA PEREZ","SALVA SANCHEZ","SANTI PDT","YOXI"],
+  "Martes__18:00": ["ALEXANDRA CARDENAS","DORI MARTINEZ","DORI SANCHEZ","ELENA SAORÍN","ENCARNA GUILLÉN","ENCARNI TORRANO","FINA GUILLÉN","JESUS TORRANO","LUCIA GARCIA","Mª JOSE GARCIA","MATI JARA","NATALIA SAMPERE","NOELIA GARCIA","VICKY ALMAIDA"],
+  "Martes__19:00": ["ANABEL CÁRCELES","DIEGO FERNANDEZ","FRAN GARCIA","IRENE IGLESIAS","LUCIA PEREZ","Mª DOLORES RIQUELME","MAR GALVEZ","MARIA BOLARÍN","MARIA TORRANO","MARTIN","NATALIA GONZALEZ","PEPE VILLA","SILVIA DE LA TORRE"],
+  "Martes__20:00": ["ANAIS LOOR","ANDREA YVERNIZZI","CELIA LOZANO","CELSO","HUGO DÓLERA","JESUS MARTINEZ","LOURDES PEREZ","MARCOS MANCEBO","MARIMAR NAVARRO","RAMIRO","RAQUEL PAY"],
+  "Miércoles__09:30": ["BELINDA","ENCARNA GUILLÉN","JULIANA ZONARO","LUIS MAZZA","Mª DOLORES GARCIA","MAITE CLARES","MANUELA","MARITRINI RODRIGUEZ","NOELIA CASCALES","SILVIA DE LA TORRE","VISI"],
+  "Miércoles__10:30": ["EMILIA","JUAN","JUAN ANTONIO GARCIA","LOLI","MªANGELES","MACANDA","MAITE ROJO","MARIA SECRETARIA","MARIBEL","MªROSA","PACO","PAQUITA","RAMON","ROSALIA","RUT"],
+  "Miércoles__17:00": ["ARANCHA FERNANDEZ","ARANZA GALLEGO","ASUN","CARMEN Mª SANTOPOLO","ELENA PEREZ","EVA MARTINEZ","ISA AYALA","LOLI IZQUIERDO","Mª ANGELES ATENZA","Mª JOSÉ SANCHEZ","MARTA PEREZ","PACO CHIPI","PEPE LOPEZ","SANTI PDT","VICTORIA NAVARRO"],
+  "Miércoles__18:00": ["ANGELES GARCÍA","ENCARNA GUILLÉN","ENCARNI TORRANO","FINA GUILLÉN","JOAQUIN CANO","LETICIA CANO","MAITE CLARES","MANDI LAHOZ","MANOLI GUERRERO","MARIA MARÍN","MORIN MARTÍ","OSCAR PALAZON","PATRICIA JARA","ROSA MONTERO","TAMARA RUIZ"],
+  "Miércoles__19:00": ["AINARA VELEZ","ALVARO MARÍN","CONSUELO RUIZ","DIEGO FERNANDEZ","GERARDO MARTINEZ","JESSICA SANCHEZ","JUAN ANTONIO GARCIA","LAURA GARCÍA","ROSI CAMPILLO","SILVIA DE LA TORRE","TIFANI"],
+  "Miércoles__20:00": ["CONSUE CREVILLEN","COPE","GINÉS RABADAN","LOURDES PEREZ","MARIMAR NAVARRO","MARTIN GARCIA","PAQUI GONZALEZ","PEDRO A. MARTINEZ","REBECA GARCIA","ROCIO SOLANA","RONAN COAT","VICTORIA COPE"],
+  "Miércoles__21:00": ["ANTÍA HERMIDA","ANTONIO PEREZ","CRISTINA MARCOS","EDURNE","ISMAEL HERMIDA","MIRIAM MONTOYA","PAY","SANTI HURTADO","UXIA HERMIDA"],
+  "Jueves__09:30": ["ABENZA","BEGO DIAZ","DORI SANCHEZ","ELENA NAVARRO","ELENA VILLA","ENCARNA GUILLÉN","JOSE ANTONIO HERNANDEZ","JULIANA ZONARO","MARIO YELO","MARITRINI RODRIGUEZ","NACHO","PEDRO GUILLÉN","SALUD FERNANDEZ","SILVIA DE LA TORRE","VISI"],
+  "Jueves__10:30": ["ANTONIA ASENSIO","CARMEN ASENSIO","CARMEN CUÑI","CARMEN GOMEZ","CONCHI","DIONI","ENCARNA ASIS","ENCARNA GUILLÉN","ENCARNI ASENSIO","JOSE ASENSIO","LUIS MAZZA","MARI LOPEZ FRANCO","MARIA GARCIA","PILAR IBAÑEZ","ROSALIA","RUT"],
+  "Jueves__17:00": ["BEA DIAZ","BEGO DIAZ","CARMEN Mª SANTOPOLO","ENCARNI TORRANO","ISA AYALA","JOSE ANTONIO HERNÁNDEZ","LOLES","LOLI IZQUIERDO","Mª ANGELES ATENZA","MARIMAR CONTRERAS","MARIO YELO","MARTA PEREZ","NOELIA CARPES","SALVA SANCHEZ","SANTI PDT","YOXI"],
+  "Jueves__18:00": ["ALEXANDRA CARDENAS","DORI MARTINEZ","DORI SANCHEZ","ELENA SAORÍN","ENCARNA GUILLÉN","FINA GUILLÉN","IGNACIO LOPEZ","LETICIA CANO","LUCIA GARCIA","Mª JOSE GARCIA","MATI JARA","NATALIA SAMPERE","NOELIA GARCIA","PATRICIA JARA","VICKY ALMAIDA"],
+  "Jueves__19:00": ["ANABEL CÁRCELES","DIEGO FERNANDEZ","FRAN GARCIA","IRENE IGLESIAS","JUAN ANTONIO GARCIA","LAURA BOLARÍN","LAURA GARCIA","LUCIA PEREZ","Mª DOLORES RIQUELME","MAR GALVEZ","MARIA BOLARÍN","MARIA TORRANO","MARTÍN","NATALIA GONZALEZ","PEPE VILLA","SILVIA DE LA TORRE"],
+  "Jueves__20:00": ["ANAIS LOOR","ANDREA YVERNIZZI","CELIA LOZANO","CELSO","CRISTINA MARCOS","HUGO DÓLERA","ISMAEL HERMIDA","JESUS MARTINEZ","LOURDES PEREZ","MARCOS MANCEBO","MARIMAR NAVARRO","RAMIRO","RAQUEL PAY","REBECA GARCIA","UXIA HERMIDA"],
+  "Viernes__09:30": ["ELENA PEREZ","MANUELA","MARIO YELO","MARITRINI RODRIGUEZ","MORIN MARTÍ","NACHO","NOELIA CASCALES","SILVIA DE LA TORRE","VISI"],
+  "Viernes__10:30": ["DIONI","EMILIA MONDEJAR","ENCARNA ASIS","ENCARNI ASENSIO","JUAN AGUILAR","JUAN ANTONIO GARCIA","LOLI","MªANGELES","MAITE ROJO","MARIA SECRETARIA","MARIBEL","MªROSA","PAQUITA","ROSALIA","RUT"],
+  "Viernes__17:00": ["ARANZA GALLEGO","CARMEN Mª SANTOPOLO","ENCARNI TORRANO","EVA MARTINEZ","ISA AYALA","LOLI IZQUIERDO","Mª ANGELES ATENZA","Mª JOSÉ SANCHEZ","MARIO YELO","NOELIA CARPES","SANTI PDT","YOXI"],
+  "Viernes__18:00": ["DORI MARTINEZ","ELENA SAORÍN","FINA GUILLÉN","JESUS TORRANO","JOAQUIN CANO","JULIANA ZONARO","MAITE CLARES","MANDI LAHOZ","MANOLI GUERRERO","MARIA MARÍN","MARIA TORRANO","TAMARA RUIZ"],
+};
+
+const ROSTER = [...new Set(Object.values(INITIAL_SCHEDULE).flat())];
+const SCHED = {
+  "Lunes":     ["09:30","10:30","17:00","18:00","19:00","20:00","21:00"],
+  "Martes":    ["09:30","10:30","17:00","18:00","19:00","20:00"],
+  "Miércoles": ["09:30","10:30","17:00","18:00","19:00","20:00","21:00"],
+  "Jueves":    ["09:30","10:30","17:00","18:00","19:00","20:00"],
+  "Viernes":   ["09:30","10:30","17:00","18:00"],
+};
+const DAYS = Object.keys(SCHED);
+const HOURS = [...new Set(Object.values(SCHED).flat())].sort();
+const CAP = 16, MAX_DAILY = 2;
+
+function norm(n){ return n.trim().toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," "); }
+function findInRoster(input){ const ni=norm(input); return ROSTER.find(r=>norm(r)===ni)||null; }
+function getWeekKey(){ const now=new Date(),jan1=new Date(now.getFullYear(),0,1),w=Math.ceil(((now-jan1)/86400000+jan1.getDay()+1)/7); return `${now.getFullYear()}-W${w}`; }
+function slotKey(d,h){ return `${d}__${h}`; }
+function safeKey(n){ return n.replace(/[.#$[\]/]/g,"_"); }
+const COLORS=["#e9b872","#7ec8a4","#7eb8e8","#c47ee8","#e87e7e","#7ee8d4","#e8a47e","#a4e87e"];
+function hashColor(n){let h=0;for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))&0xffffffff;return COLORS[Math.abs(h)%COLORS.length];}
+
+const { useState, useEffect } = React;
+
+function App() {
+  const [schedule,  setSchedule]  = useState({});
+  const [actions,   setActions]   = useState({});
+  const [userName,  setUserName]  = useState("");
+  const [isAdmin,   setIsAdmin]   = useState(false);
+  const [nameInput, setNameInput] = useState("");
+  const [loading,   setLoading]   = useState(true);
+  const [toast,     setToast]     = useState(null);
+  const [modal,     setModal]     = useState(null);
+  const [adminModal,setAdminModal]= useState(false);
+  const [adminPwd,  setAdminPwd]  = useState("");
+  const [adminSlot, setAdminSlot] = useState(null);
+  const [adminAddName,setAdminAddName] = useState("");
+
+  useEffect(()=>{
+    // Seed inicial si no existe
+    db.ref("seeded").once("value").then(snap=>{
+      if(!snap.val()){
+        const seed={};
+        Object.entries(INITIAL_SCHEDULE).forEach(([k,arr])=>{
+          seed[k]={};
+          arr.forEach(n=>{ seed[k][safeKey(n)]=true; });
+        });
+        db.ref("schedule").set(seed);
+        db.ref("seeded").set(true);
+      }
+    });
+    const unsubS=db.ref("schedule").on("value",s=>{ setSchedule(s.val()||{}); setLoading(false); });
+    const unsubA=db.ref("actions").on("value",s=>{ setActions(s.val()||{}); });
+    return()=>{ db.ref("schedule").off("value",unsubS); db.ref("actions").off("value",unsubA); };
+  },[]);
+
+  const getSlot    = (d,h) => { const v=schedule[slotKey(d,h)]; return v?Object.keys(v):[]; };
+  const isFull     = (d,h) => getSlot(d,h).length>=CAP;
+  const actKey     = (n,day) => `${safeKey(n)}__${day}__${getWeekKey()}`;
+  const usedForDay = (n,day) => actions[actKey(n,day)]||0;
+  const remForDay  = (n,day) => MAX_DAILY-usedForDay(n,day);
+
+  const showToast=(msg,type="info")=>{ setToast({msg,type}); setTimeout(()=>setToast(null),3500); };
+
+  const handleLogin=()=>{
+    const input=nameInput.trim(); if(input.length<2)return;
+    const found=findInRoster(input);
+    setUserName(found||input.toUpperCase());
+  };
+
+  const handleAdminLogin=()=>{
+    if(adminPwd===ADMIN_PASSWORD){ setIsAdmin(true);setAdminModal(false);setAdminPwd("");showToast("✓ Modo administrador activado","success"); }
+    else showToast("Contraseña incorrecta","error");
+  };
+
+  const handleBook=(day,hour)=>{
+    const slot=getSlot(day,hour);
+    if(slot.includes(safeKey(userName))){ showToast("Ya estás inscrito","warn"); return; }
+    if(isFull(day,hour)){ showToast("Clase completa (16/16)","error"); return; }
+    if(remForDay(userName,day)<=0){ showToast(`Límite alcanzado para el ${day} (${MAX_DAILY} movimientos)`,"error"); return; }
+    setModal({type:"book",day,hour});
+  };
+
+  const confirmBook=async()=>{
+    const{day,hour}=modal;
+    const sk=safeKey(userName); const slot=getSlot(day,hour);
+    if(slot.includes(sk)||slot.length>=CAP||remForDay(userName,day)<=0){ showToast("No se pudo completar","error");setModal(null);return; }
+    await db.ref(`schedule/${slotKey(day,hour)}/${sk}`).set(true);
+    await db.ref(`actions/${actKey(userName,day)}`).set(usedForDay(userName,day)+1);
+    const nr=remForDay(userName,day)-1;
+    setModal(null); showToast(`✓ Inscrito en ${day} ${hour} · ${nr} mov. restante${nr!==1?"s":""} en ${day}`,"success");
+  };
+
+  const handleCancel=(day,hour,e)=>{
+    e?.stopPropagation();
+    if(remForDay(userName,day)<=0){ showToast(`Límite alcanzado para el ${day}`,"error"); return; }
+    setModal({type:"cancel",day,hour});
+  };
+
+  const confirmCancel=async()=>{
+    const{day,hour}=modal;
+    await db.ref(`schedule/${slotKey(day,hour)}/${safeKey(userName)}`).remove();
+    await db.ref(`actions/${actKey(userName,day)}`).set(usedForDay(userName,day)+1);
+    const nr=remForDay(userName,day)-1;
+    setModal(null); showToast(`Baja confirmada · ${nr} mov. restante${nr!==1?"s":""} en ${day}`,"info");
+  };
+
+  const adminRemove=async(day,hour,sk)=>{ await db.ref(`schedule/${slotKey(day,hour)}/${sk}`).remove(); showToast(`✓ Eliminado`,"success"); };
+  const adminAddUser=async(day,hour)=>{
+    const name=adminAddName.trim(); if(!name)return;
+    const sk=safeKey(name); const slot=getSlot(day,hour);
+    if(slot.includes(sk)){showToast("Ya está inscrito","warn");return;}
+    if(slot.length>=CAP){showToast("Clase completa","error");return;}
+    await db.ref(`schedule/${slotKey(day,hour)}/${sk}`).set(true);
+    setAdminAddName(""); showToast(`✓ ${name} añadido`,"success");
+  };
+  const adminResetCounter=async(sk,day)=>{ await db.ref(`actions/${sk}__${day}__${getWeekKey()}`).remove(); showToast("✓ Contador reiniciado","success"); };
+  const adminClearSlot=async(day,hour)=>{ if(!confirm(`¿Vaciar ${day} ${hour}?`))return; await db.ref(`schedule/${slotKey(day,hour)}`).remove(); showToast("Clase vaciada","info"); };
+  const adminResetAll=async()=>{
+    if(!confirm("¿Restaurar horario inicial del PDF?"))return;
+    const seed={};
+    Object.entries(INITIAL_SCHEDULE).forEach(([k,arr])=>{ seed[k]={}; arr.forEach(n=>{ seed[k][safeKey(n)]=true; }); });
+    await db.ref("schedule").set(seed);
+    await db.ref("actions").remove();
+    showToast("Horario restaurado","info");
+  };
+
+  if(loading) return (
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",height:"100vh",background:"#0f1117"}}>
+      <div style={{width:36,height:36,border:"3px solid #333",borderTop:"3px solid #e9b872",borderRadius:"50%",animation:"spin 1s linear infinite"}}/>
+      <p style={{color:"#888",marginTop:16}}>Conectando...</p>
+    </div>
+  );
+
+  if(!userName) return (
+    <div style={{display:"flex",alignItems:"center",justifyContent:"center",minHeight:"100vh",background:"radial-gradient(ellipse at center,#1a1f2e 0%,#0a0d13 100%)",padding:20}}>
+      <div style={{background:"#161b27",border:"1px solid rgba(255,255,255,0.1)",borderRadius:16,padding:"44px 36px",maxWidth:420,width:"100%",textAlign:"center",boxShadow:"0 24px 64px rgba(0,0,0,0.6)"}}>
+        <div style={{fontSize:52,marginBottom:12}}>🏋️</div>
+        <h1 style={{fontFamily:"Georgia,serif",fontSize:24,color:"#e9b872",margin:"0 0 8px"}}>Centro A. Solana</h1>
+        <p style={{color:"#777",fontSize:14,margin:"0 0 24px",lineHeight:1.6}}>Introduce tu nombre para ver el horario y reservar tu plaza</p>
+        <input style={{width:"100%",padding:"13px 16px",background:"#0f1117",border:"1px solid rgba(255,255,255,0.15)",borderRadius:8,color:"#fff",fontSize:15,outline:"none",boxSizing:"border-box",marginBottom:12}}
+          placeholder="Nombre y apellido" value={nameInput}
+          onChange={e=>setNameInput(e.target.value)}
+          onKeyDown={e=>e.key==="Enter"&&handleLogin()} autoFocus/>
+        <button style={{width:"100%",padding:12,background:"#e9b872",border:"none",borderRadius:8,color:"#0f1117",fontSize:15,fontWeight:"bold",cursor:"pointer",marginBottom:8}}
+          onClick={handleLogin}>Entrar →</button>
+        <p style={{color:"#555",fontSize:11,marginBottom:14}}>Máx. {CAP} plazas · {MAX_DAILY} movimientos por día de la semana</p>
+        <button style={{background:"none",border:"none",color:"#444",fontSize:11,cursor:"pointer",textDecoration:"underline"}}
+          onClick={()=>setAdminModal(true)}>Acceso administrador</button>
+      </div>
+
+      {adminModal&&(
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,backdropFilter:"blur(4px)"}} onClick={()=>setAdminModal(false)}>
+          <div style={{background:"#161b27",border:"1px solid rgba(255,255,255,0.12)",borderRadius:16,padding:"32px 28px",maxWidth:340,width:"90%",textAlign:"center"}} onClick={e=>e.stopPropagation()}>
+            <div style={{fontSize:32,marginBottom:12}}>🔐</div>
+            <h2 style={{color:"#e9b872",fontSize:19,margin:"0 0 16px"}}>Administrador</h2>
+            <input style={{width:"100%",padding:"13px 16px",background:"#0f1117",border:"1px solid rgba(255,255,255,0.15)",borderRadius:8,color:"#fff",fontSize:15,outline:"none",boxSizing:"border-box",marginBottom:14}}
+              type="password" placeholder="Contraseña" value={adminPwd}
+              onChange={e=>setAdminPwd(e.target.value)}
+              onKeyDown={e=>e.key==="Enter"&&handleAdminLogin()} autoFocus/>
+            <div style={{display:"flex",gap:8}}>
+              <button style={{flex:1,padding:10,background:"transparent",border:"1px solid rgba(255,255,255,0.2)",borderRadius:8,color:"#aaa",cursor:"pointer"}} onClick={()=>setAdminModal(false)}>Cancelar</button>
+              <button style={{flex:1,padding:10,background:"#e9b872",border:"none",borderRadius:8,color:"#0f1117",fontWeight:"bold",cursor:"pointer"}} onClick={handleAdminLogin}>Entrar</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const getRemForDay=(day)=>remForDay(userName,day);
+  const getUsedForDay=(day)=>usedForDay(userName,day);
+
+  return (
+    <div style={{minHeight:"100vh",background:"#0f1117",color:"#e8e8e8"}}>
+      {/* Header */}
+      <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 16px",borderBottom:"1px solid rgba(255,255,255,0.07)",flexWrap:"wrap",gap:10}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <span style={{fontSize:26}}>🏋️</span>
+          <div>
+            <h1 style={{margin:0,fontSize:17,color:"#e9b872",display:"flex",alignItems:"center",gap:8}}>
+              Centro A. Solana
+              {isAdmin&&<span style={{fontSize:10,background:"#c05050",color:"#fff",padding:"2px 7px",borderRadius:10}}>ADMIN</span>}
+            </h1>
+            <p style={{margin:"1px 0 0",fontSize:10,color:"#666"}}>{isAdmin?"Modo administrador · clic en clase para editar":"Clic en hueco libre · ✕ para darte de baja"}</p>
+          </div>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+          {!isAdmin&&(
+            <div style={{display:"flex",gap:3}}>
+              {DAYS.map(d=>{const used=getUsedForDay(d),rem=getRemForDay(d);return(
+                <div key={d} style={{display:"flex",flexDirection:"column",alignItems:"center",background:"rgba(255,255,255,0.05)",borderRadius:7,padding:"3px 6px",border:`1px solid ${rem===0?"rgba(232,126,126,0.4)":rem===1?"rgba(233,184,114,0.3)":"rgba(126,200,164,0.2)"}`}}>
+                  <span style={{fontSize:8,color:"#666",marginBottom:2}}>{d.slice(0,3).toUpperCase()}</span>
+                  <div style={{display:"flex",gap:2}}>
+                    {[...Array(MAX_DAILY)].map((_,i)=><span key={i} style={{width:7,height:7,borderRadius:2,background:i<used?"#e87e7e":"rgba(255,255,255,0.12)",display:"inline-block"}}/>)}
+                  </div>
+                </div>
+              );})}
+            </div>
+          )}
+          <div style={{display:"flex",alignItems:"center",gap:6,background:"rgba(255,255,255,0.06)",borderRadius:20,padding:"5px 12px",border:"1px solid rgba(255,255,255,0.1)"}}>
+            <span style={{width:8,height:8,borderRadius:"50%",background:isAdmin?"#e87e7e":hashColor(userName),display:"inline-block"}}/>
+            <span style={{fontSize:12,color:"#ddd"}}>{isAdmin?"Admin":userName}</span>
+          </div>
+          {isAdmin?<button style={{padding:"5px 12px",background:"transparent",border:"1px solid rgba(200,80,80,0.4)",borderRadius:20,color:"#e87e7e",fontSize:11,cursor:"pointer"}} onClick={()=>setIsAdmin(false)}>Salir</button>
+                  :<button style={{padding:"5px 12px",background:"transparent",border:"1px solid rgba(255,255,255,0.2)",borderRadius:20,color:"#aaa",fontSize:11,cursor:"pointer"}} onClick={()=>setUserName("")}>Cambiar</button>}
+          {isAdmin&&<button style={{padding:"5px 12px",background:"transparent",border:"1px solid rgba(200,80,80,0.6)",borderRadius:20,color:"#e87e7e",fontSize:11,cursor:"pointer"}} onClick={adminResetAll}>Reset</button>}
+        </div>
+      </header>
+
+      {/* Grid */}
+      <div style={{overflowX:"auto",padding:"12px 12px"}}>
+        <table style={{width:"100%",borderCollapse:"separate",borderSpacing:"2px 2px",minWidth:600}}>
+          <thead>
+            <tr>
+              <th style={{padding:"6px 8px",textAlign:"left",color:"#555",fontSize:9,textTransform:"uppercase",letterSpacing:"1px",width:48}}>Hora</th>
+              {DAYS.map(d=><th key={d} style={{padding:"6px 4px",textAlign:"center",color:"#e9b872",fontSize:11,minWidth:100}}>{d}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {HOURS.map((hour,hi)=>(
+              <tr key={hour} style={{background:hi%2===0?"rgba(255,255,255,0.012)":"transparent"}}>
+                <td style={{padding:"4px 8px",color:"#555",fontSize:10,fontFamily:"monospace",verticalAlign:"middle"}}>{hour}</td>
+                {DAYS.map(day=>{
+                  if(!SCHED[day].includes(hour)) return <td key={day} style={{padding:"4px 5px",textAlign:"center",background:"rgba(255,255,255,0.01)",borderRadius:5,height:52}}><span style={{color:"rgba(255,255,255,0.06)"}}>—</span></td>;
+                  const slot=getSlot(day,hour),full=slot.length>=CAP;
+                  const mine=!isAdmin&&slot.includes(safeKey(userName));
+                  const pct=(slot.length/CAP)*100;
+                  const barC=mine?"#e9b872":full?"#7eb8e8":"#7ec8a4";
+                  const bg=isAdmin?"rgba(233,184,114,0.06)":mine?"rgba(233,184,114,0.13)":full?"rgba(100,130,170,0.13)":"rgba(126,200,164,0.07)";
+                  const bdr=isAdmin?"1px solid rgba(233,184,114,0.18)":mine?"1px solid rgba(233,184,114,0.4)":full?"1px solid rgba(100,130,170,0.25)":"1px solid rgba(126,200,164,0.15)";
+                  return(
+                    <td key={day} style={{padding:"5px 6px",verticalAlign:"top",borderRadius:5,minHeight:52,background:bg,border:bdr,cursor:isAdmin?"pointer":(full&&!mine)?"not-allowed":"pointer",transition:"background 0.15s"}}
+                      onClick={()=>{ if(isAdmin){setAdminSlot({day,hour});setAdminAddName("");}else if(!mine)handleBook(day,hour); }}>
+                      <div style={{display:"flex",flexDirection:"column",gap:3}}>
+                        <div style={{display:"flex",alignItems:"center",gap:4}}>
+                          <div style={{flex:1,height:3,background:"rgba(255,255,255,0.07)",borderRadius:2,overflow:"hidden"}}>
+                            <div style={{width:`${pct}%`,height:"100%",background:barC,borderRadius:2}}/>
+                          </div>
+                          <span style={{fontSize:9,color:"#555",minWidth:22}}>{slot.length}/{CAP}</span>
+                        </div>
+                        {slot.length>0?(
+                          <div style={{display:"flex",flexDirection:"column",gap:1,maxHeight:86,overflowY:"auto"}}>
+                            {slot.map(n=>(
+                              <div key={n} style={{display:"flex",alignItems:"center",gap:3}}>
+                                <span style={{width:5,height:5,borderRadius:"50%",background:hashColor(n),display:"inline-block",flexShrink:0}}/>
+                                <span style={{fontSize:9,color:(!isAdmin&&n===safeKey(userName))?"#e9b872":"#bbb",flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+                                  {n.replace(/_/g," ")}{!isAdmin&&n===safeKey(userName)&&" ✓"}
+                                </span>
+                                {!isAdmin&&n===safeKey(userName)&&<button style={{background:"rgba(232,126,126,0.15)",border:"1px solid rgba(232,126,126,0.35)",borderRadius:3,color:"#e87e7e",fontSize:9,padding:"1px 4px",cursor:"pointer",flexShrink:0}} onClick={e=>handleCancel(day,hour,e)}>✕</button>}
+                                {isAdmin&&<button style={{background:"rgba(232,126,126,0.15)",border:"1px solid rgba(232,126,126,0.35)",borderRadius:3,color:"#e87e7e",fontSize:9,padding:"1px 4px",cursor:"pointer",flexShrink:0,opacity:0.7}} onClick={e=>{e.stopPropagation();adminRemove(day,hour,n);}}>✕</button>}
+                              </div>
+                            ))}
+                          </div>
+                        ):(
+                          <span style={{fontSize:10,userSelect:"none",color:full?"rgba(255,255,255,0.18)":isAdmin?"rgba(233,184,114,0.4)":"rgba(126,200,164,0.55)"}}>
+                            {isAdmin?"Vacía":full?"Completa":"+ Inscribirse"}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Modal usuario */}
+      {modal&&(
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,backdropFilter:"blur(4px)"}} onClick={()=>setModal(null)}>
+          <div style={{background:"#161b27",border:"1px solid rgba(255,255,255,0.12)",borderRadius:16,padding:"32px 28px",maxWidth:340,width:"90%",textAlign:"center"}} onClick={e=>e.stopPropagation()}>
+            {modal.type==="book"?(
+              <><div style={{fontSize:34,marginBottom:10}}>📋</div>
+                <h2 style={{color:"#e9b872",fontSize:18,margin:"0 0 10px"}}>Confirmar inscripción</h2>
+                <p style={{color:"#ccc",fontSize:14,margin:"0 0 7px"}}><strong style={{color:"#e9b872"}}>{modal.day}</strong> · <strong style={{color:"#e9b872"}}>{modal.hour}</strong></p>
+                <p style={{color:"#888",fontSize:12,margin:"0 0 22px",lineHeight:1.7}}>
+                  Como: <span style={{color:hashColor(userName)}}>{userName}</span><br/>
+                  <span style={{color:remForDay(userName,modal.day)<=1?"#e87e7e":"#666"}}>Usará 1 de tus {remForDay(userName,modal.day)} movimientos en {modal.day}</span>
+                </p>
+                <div style={{display:"flex",gap:8}}>
+                  <button style={{flex:1,padding:10,background:"transparent",border:"1px solid rgba(255,255,255,0.2)",borderRadius:8,color:"#aaa",cursor:"pointer"}} onClick={()=>setModal(null)}>Cancelar</button>
+                  <button style={{flex:1,padding:10,background:"#e9b872",border:"none",borderRadius:8,color:"#0f1117",fontWeight:"bold",cursor:"pointer"}} onClick={confirmBook}>Confirmar</button>
+                </div>
+              </>
+            ):(
+              <><div style={{fontSize:34,marginBottom:10}}>⚠️</div>
+                <h2 style={{color:"#e87e7e",fontSize:18,margin:"0 0 10px"}}>Confirmar baja</h2>
+                <p style={{color:"#ccc",fontSize:14,margin:"0 0 7px"}}><strong style={{color:"#e9b872"}}>{modal.day}</strong> · <strong style={{color:"#e9b872"}}>{modal.hour}</strong></p>
+                <p style={{color:"#888",fontSize:12,margin:"0 0 22px"}}>
+                  <span style={{color:remForDay(userName,modal.day)<=1?"#e87e7e":"#666"}}>Cuenta como 1 movimiento ({remForDay(userName,modal.day)} restante{remForDay(userName,modal.day)!==1?"s":""} en {modal.day})</span>
+                </p>
+                <div style={{display:"flex",gap:8}}>
+                  <button style={{flex:1,padding:10,background:"transparent",border:"1px solid rgba(255,255,255,0.2)",borderRadius:8,color:"#aaa",cursor:"pointer"}} onClick={()=>setModal(null)}>Volver</button>
+                  <button style={{flex:1,padding:10,background:"#c05050",border:"none",borderRadius:8,color:"#fff",fontWeight:"bold",cursor:"pointer"}} onClick={confirmCancel}>Darme de baja</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal admin */}
+      {isAdmin&&adminSlot&&(
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,backdropFilter:"blur(4px)"}} onClick={()=>setAdminSlot(null)}>
+          <div style={{background:"#161b27",border:"1px solid rgba(255,255,255,0.12)",borderRadius:16,padding:"28px 24px",maxWidth:400,width:"90%",textAlign:"center"}} onClick={e=>e.stopPropagation()}>
+            <h2 style={{color:"#e9b872",fontSize:18,margin:"0 0 4px"}}>✏️ {adminSlot.day} · {adminSlot.hour}</h2>
+            <p style={{color:"#555",fontSize:11,marginBottom:14}}>{getSlot(adminSlot.day,adminSlot.hour).length}/{CAP} plazas</p>
+            <div style={{maxHeight:180,overflowY:"auto",marginBottom:14,textAlign:"left"}}>
+              {getSlot(adminSlot.day,adminSlot.hour).length===0
+                ?<p style={{color:"#555",fontSize:12,textAlign:"center"}}>Clase vacía</p>
+                :getSlot(adminSlot.day,adminSlot.hour).map(n=>(
+                  <div key={n} style={{display:"flex",alignItems:"center",gap:7,padding:"5px 0",borderBottom:"1px solid rgba(255,255,255,0.05)"}}>
+                    <span style={{width:7,height:7,borderRadius:"50%",background:hashColor(n),display:"inline-block"}}/>
+                    <span style={{flex:1,fontSize:12,color:"#ccc"}}>{n.replace(/_/g," ")}</span>
+                    <button style={{background:"rgba(232,126,126,0.15)",border:"1px solid rgba(232,126,126,0.35)",borderRadius:4,color:"#e87e7e",fontSize:10,padding:"2px 7px",cursor:"pointer"}} onClick={()=>adminRemove(adminSlot.day,adminSlot.hour,n)}>Eliminar</button>
+                    <button style={{background:"rgba(100,130,170,0.15)",border:"1px solid rgba(100,130,170,0.3)",borderRadius:4,color:"#7eb8e8",fontSize:10,padding:"2px 7px",cursor:"pointer"}} onClick={()=>adminResetCounter(n,adminSlot.day)}>Reset día</button>
+                  </div>
+                ))
+              }
+            </div>
+            <div style={{display:"flex",gap:7,marginBottom:12}}>
+              <input style={{flex:1,padding:"8px 11px",background:"#0f1117",border:"1px solid rgba(255,255,255,0.15)",borderRadius:8,color:"#fff",fontSize:12,outline:"none"}}
+                placeholder="Añadir nombre..." value={adminAddName}
+                onChange={e=>setAdminAddName(e.target.value)}
+                onKeyDown={e=>e.key==="Enter"&&adminAddUser(adminSlot.day,adminSlot.hour)}/>
+              <button style={{padding:"8px 14px",background:"#e9b872",border:"none",borderRadius:8,color:"#0f1117",fontSize:12,fontWeight:"bold",cursor:"pointer"}}
+                onClick={()=>adminAddUser(adminSlot.day,adminSlot.hour)}>+ Añadir</button>
+            </div>
+            <div style={{display:"flex",gap:8}}>
+              <button style={{flex:1,padding:9,background:"transparent",border:"1px solid rgba(200,80,80,0.4)",borderRadius:8,color:"#e87e7e",fontSize:12,cursor:"pointer"}} onClick={()=>adminClearSlot(adminSlot.day,adminSlot.hour)}>Vaciar clase</button>
+              <button style={{flex:1,padding:9,background:"transparent",border:"1px solid rgba(255,255,255,0.2)",borderRadius:8,color:"#aaa",fontSize:12,cursor:"pointer"}} onClick={()=>setAdminSlot(null)}>Cerrar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {toast&&(
+        <div style={{position:"fixed",bottom:24,left:"50%",transform:"translateX(-50%)",padding:"10px 20px",borderRadius:8,border:"1px solid",color:"#eee",fontSize:12,zIndex:2000,boxShadow:"0 8px 24px rgba(0,0,0,0.5)",whiteSpace:"nowrap",maxWidth:"92vw",
+          background:toast.type==="success"?"#1a4a2a":toast.type==="error"?"#4a1a1a":toast.type==="warn"?"#4a3a1a":"#1a2a3a",
+          borderColor:toast.type==="success"?"#4a9a6a":toast.type==="error"?"#9a4a4a":toast.type==="warn"?"#9a7a4a":"#3a5a8a"}}>
+          {toast.msg}
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+<script>
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));
+  }
+</script>
+</body>
+</html>
